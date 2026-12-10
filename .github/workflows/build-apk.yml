@@ -39,6 +39,22 @@ jobs:
             .buildozer
           key: buildozer-${{ hashFiles('buildozer.spec') }}
 
+      # Workaround for a buildozer bug (kivy/buildozer issue #2067): it tries to
+      # install the pre-release "build-tools;38.0.0rc1", which does not exist under
+      # that name. We install a stable build-tools ourselves first.
+      - name: Install stable Android build-tools
+        run: |
+          SDKROOT="$HOME/.buildozer/android/platform/android-sdk"
+          SDKM=$(find "$SDKROOT" -name sdkmanager -type f 2>/dev/null | head -n 1)
+          if [ -z "$SDKM" ]; then
+            # first run: let buildozer download the SDK (it will stop at build-tools)
+            buildozer -v android debug || true
+            SDKM=$(find "$SDKROOT" -name sdkmanager -type f 2>/dev/null | head -n 1)
+          fi
+          echo "sdkmanager: $SDKM"
+          yes | "$SDKM" --sdk_root="$SDKROOT" "build-tools;37.0.0" || true
+          ls "$SDKROOT/build-tools"
+
       - name: Build debug APK
         run: buildozer -v android debug
 

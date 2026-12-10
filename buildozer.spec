@@ -4,13 +4,11 @@ package.name = flappyschool
 package.domain = org.veer
 
 source.dir = .
-source.include_exts = py,png,wav,ogg,json
+source.include_exts = py,png,jpg,jpeg,wav,ogg,mp3,ttf,json
 source.exclude_dirs = bin,.buildozer,__pycache__,.git
 
 version = 1.0
 
-# pygame on Android is picky: this Python version pin is the combination that
-# people report working. If the build complains, see the notes in the chat.
 requirements = python3==3.10.12,hostpython3==3.10.12,pygame
 
 orientation = portrait
@@ -18,6 +16,10 @@ fullscreen = 1
 
 icon.filename = %(source.dir)s/icon.png
 
+android.api = 33
+android.minapi = 21
+android.ndk = 25b
+android.accept_sdk_license = True
 android.archs = arm64-v8a, armeabi-v7a
 android.allow_backup = True
 p4a.bootstrap = sdl2

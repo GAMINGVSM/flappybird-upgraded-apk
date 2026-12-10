@@ -31,22 +31,15 @@ jobs:
           python -m pip install --upgrade pip
           pip install buildozer "cython==0.29.36" virtualenv
 
-      - name: Pin Android versions in buildozer.spec
+      - name: First run (downloads SDK/NDK, expected to fail)
+        run: buildozer -v android debug || true
+
+      - name: Install working build-tools
         run: |
-          set_key() {
-            key="$1"; val="$2"
-            if grep -qE "^#?\s*${key}\s*=" buildozer.spec; then
-              sed -i -E "s|^#?\s*${key}\s*=.*|${key} = ${val}|" buildozer.spec
-            else
-              sed -i "/^\[app\]/a ${key} = ${val}" buildozer.spec
-            fi
-          }
-          set_key android.api 33
-          set_key android.minapi 21
-          set_key android.build_tools_version 33.0.2
-          set_key android.ndk 25b
-          set_key android.accept_sdk_license True
-          grep -E "^android\.(api|minapi|build_tools_version|ndk|accept_sdk_license)" buildozer.spec
+          SDK=$HOME/.buildozer/android/platform/android-sdk
+          yes | $SDK/tools/bin/sdkmanager --sdk_root=$SDK --licenses || true
+          $SDK/tools/bin/sdkmanager --sdk_root=$SDK "build-tools;33.0.2" "platforms;android-33"
+          ls $SDK/build-tools
 
       - name: Build debug APK
         run: buildozer -v android debug

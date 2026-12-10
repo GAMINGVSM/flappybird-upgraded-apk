@@ -31,6 +31,23 @@ jobs:
           python -m pip install --upgrade pip
           pip install buildozer "cython==0.29.36" virtualenv
 
+      - name: Pin Android versions in buildozer.spec
+        run: |
+          set_key() {
+            key="$1"; val="$2"
+            if grep -qE "^#?\s*${key}\s*=" buildozer.spec; then
+              sed -i -E "s|^#?\s*${key}\s*=.*|${key} = ${val}|" buildozer.spec
+            else
+              sed -i "/^\[app\]/a ${key} = ${val}" buildozer.spec
+            fi
+          }
+          set_key android.api 33
+          set_key android.minapi 21
+          set_key android.build_tools_version 33.0.2
+          set_key android.ndk 25b
+          set_key android.accept_sdk_license True
+          grep -E "^android\.(api|minapi|build_tools_version|ndk|accept_sdk_license)" buildozer.spec
+
       - name: Build debug APK
         run: buildozer -v android debug
 
